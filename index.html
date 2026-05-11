@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Bói Tình Yêu - Khám Phá Định Mệnh</title>
+    <style>
+        :root { --neon: #ff007f; --bg: #0d0216; }
+        body {
+            margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg) url('https://boitinhyeu.com/images/bg-body.jpg') no-repeat center top;
+            background-size: cover; background-attachment: fixed; color: #fff;
+            display: flex; flex-direction: column; min-height: 100vh;
+        }
+        header {
+            background: rgba(0, 0, 0, 0.7); padding: 15px 0; text-align: center;
+            border-bottom: 2px solid var(--neon); box-shadow: 0 0 15px var(--neon);
+        }
+        .logo { font-weight: 900; color: var(--neon); font-size: 22px; text-shadow: 0 0 10px var(--neon); }
+
+        .container { flex: 1; padding: 30px 20px; text-align: center; }
+        h1 { font-size: 32px; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 2px; }
+        .sub { font-size: 14px; margin-bottom: 40px; color: #ccc; }
+
+        .main-card {
+            background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 0, 127, 0.4);
+            border-radius: 20px; padding: 30px; max-width: 420px; margin: 0 auto;
+            backdrop-filter: blur(10px); box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .field { margin-bottom: 25px; text-align: left; }
+        label { display: block; margin-bottom: 10px; font-size: 12px; font-weight: bold; color: var(--neon); letter-spacing: 1px; }
+        input {
+            width: 100%; padding: 14px; background: rgba(0, 0, 0, 0.3);
+            border: 1px solid #444; border-radius: 10px; color: #fff;
+            box-sizing: border-box; font-size: 16px; transition: 0.3s;
+        }
+        input:focus { border-color: var(--neon); box-shadow: 0 0 10px var(--neon); outline: none; }
+
+        .btn-action {
+            background: linear-gradient(45deg, #ff007f, #b300ff);
+            color: #fff; border: none; width: 100%; padding: 18px;
+            font-size: 18px; font-weight: bold; border-radius: 50px;
+            cursor: pointer; text-transform: uppercase;
+            box-shadow: 0 0 20px rgba(255, 0, 127, 0.6); transition: 0.3s;
+        }
+        .btn-action:hover { transform: translateY(-3px); box-shadow: 0 0 30px var(--neon); }
+
+        /* Popup Kết Quả */
+        .overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(13, 2, 22, 0.95); z-index: 9999; justify-content: center; align-items: center;
+        }
+        .result-box {
+            width: 85%; max-width: 380px; text-align: center; animation: zoomIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes zoomIn { from { transform: scale(0.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+        .radar {
+            width: 150px; height: 150px; border: 2px solid var(--neon); border-radius: 50%;
+            margin: 0 auto 30px; position: relative; box-shadow: 0 0 20px var(--neon);
+        }
+        .radar::after {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: conic-gradient(from 0deg, transparent, var(--neon));
+            border-radius: 50%; opacity: 0.3; animation: rotate 2s linear infinite;
+        }
+        @keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        .heart-icon { font-size: 80px; color: var(--neon); text-shadow: 0 0 20px var(--neon); margin-bottom: 10px; }
+        .score { font-size: 60px; font-weight: 900; margin-bottom: 10px; }
+        .names { font-size: 20px; font-weight: bold; color: var(--neon); margin-bottom: 20px; }
+        .loading-text { font-size: 14px; font-style: italic; color: #aaa; }
+        .final-msg { font-size: 16px; line-height: 1.6; display: none; }
+    </style>
+</head>
+<body>
+
+<header><div class="logo">BOITINHYEU.COM</div></header>
+
+<div class="container">
+    <h1>BÓI TÌNH YÊU</h1>
+    <p class="sub">Công nghệ phân tích tần số rung động trái tim</p>
+
+    <div class="main-card">
+        <div class="field">
+            <label>BẠN NAM</label>
+            <input type="text" id="name1" placeholder="Nhập họ tên đầy đủ...">
+        </div>
+        <div class="field">
+            <label>BẠN NỮ</label>
+            <input type="text" id="name2" placeholder="Nhập họ tên đầy đủ...">
+        </div>
+        <button class="btn-action" onclick="analyze()">XEM KẾT QUẢ</button>
+    </div>
+</div>
+
+<div id="popup" class="overlay">
+    <div class="result-box">
+        <div id="radarAni" class="radar"></div>
+        <div id="resIcon" class="heart-icon" style="display:none">❤</div>
+        <div class="names" id="resNames"></div>
+        <div class="score" id="resScore">0%</div>
+        <div class="loading-text" id="loadTxt">Đang quét tần số định mệnh...</div>
+        <div class="final-msg" id="msg"></div>
+        <button class="btn-action" style="margin-top:30px; padding: 12px; font-size: 14px;" onclick="location.reload()">THỬ LẠI</button>
+    </div>
+</div>
+
+<script>
+    function analyze() {
+        let n1 = document.getElementById('name1').value.trim();
+        let n2 = document.getElementById('name2').value.trim();
+        if(!n1 || !n2) return;
+
+        let n1L = n1.toLowerCase();
+        let n2L = n2.toLowerCase();
+        let target = 0;
+
+        // BẮT KÈO 100% CHO VINH & MY
+        const isVinh = n1L.includes("đỗ hoàng vinh") || n2L.includes("đỗ hoàng vinh");
+        const isMy = n1L.includes("nguyễn thị diễm my") || n2L.includes("nguyễn thị diễm my");
+
+        if(isVinh && isMy) {
+            target = 100;
+        } else {
+            let s = (n1L + n2L).split('').sort().join('');
+            let sum = 0;
+            for(let i=0; i<s.length; i++) sum += s.charCodeAt(i);
+            target = (sum % 31) + 65; 
+        }
+
+        document.getElementById('resNames').innerText = n1 + " ♥ " + n2;
+        document.getElementById('popup').style.display = 'flex';
+        
+        let count = 0;
+        let itv = setInterval(() => {
+            if(count >= target) {
+                clearInterval(itv);
+                finish(target);
+            } else {
+                count++;
+                document.getElementById('resScore').innerText = count + "%";
+            }
+        }, 40);
+    }
+
+    function finish(p) {
+        document.getElementById('radarAni').style.display = 'none';
+        document.getElementById('resIcon').style.display = 'block';
+        document.getElementById('loadTxt').style.display = 'none';
+        let msg = document.getElementById('msg');
+        msg.style.display = 'block';
+        if(p === 100) {
+            msg.innerHTML = "<b>ĐỊNH MỆNH TRỜI BAN!</b><br>Đỗ Hoàng Vinh & Nguyễn Thị Diễm My là hai nửa hoàn hảo không thể tách rời.";
+        } else {
+            msg.innerText = "Hai bạn có sự tương hợp rất cao. Hãy luôn thấu hiểu và trân trọng nhau nhé!";
+        }
+    }
+</script>
+
+</body>
+</html>
